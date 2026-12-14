@@ -35,32 +35,21 @@ logging.basicConfig(
 METRIC_PATTERN = r"{'metricResult':.*}"
 G_BIND_CMD = os.environ.get("BIND_CMD", "")
 
-def main():
-    parser = argparse.ArgumentParser(description="")
-    parser.add_argument("--model", type=str, help="model name, e.g: alexnet")
-    args = parser.parse_args()
 
-    if args.model:
-        test_model = args.model
-    else:
-        test_model = os.environ.get("TEST_CASE")
-    logging.info(f"Test case to run: {test_model}")
-    if not test_model:
-        logging.error("test model case is empty")
-        sys.exit(-1)
-    batch_size = os.environ.get("BS_LISTS")
-    model_framework = os.environ.get("MODEL_FW").lower()
+def _parse_model_list():
+    raw = os.environ.get("MODEL_LIST", "") or ""
+    return [m.strip() for m in raw.split(",") if m.strip()]
+
+
+def run_single_model(test_model, batch_size, model_framework, whl_url):
     model = get_model_config(test_model, model_framework)
     if not model:
-        logging.error("mode config is empty")
-        sys.exit(-1)
+        logging.error("mode config is empty for model=%s", test_model)
+        return {"name": test_model, "status": "FAIL", "result": {}}
 
     if model["latest_sdk"] < "4.3.0":
         logging.error(f"model name {model['model_name']} is not support for IXUCA SDK v4.3.0.")
-        sys.exit(-1)
-
-    whl_url = os.environ.get("WHL_URL")
-    utils.ensure_numactl_installed()
+        return {"name": test_model, "status": "FAIL", "result": {}}
 
     result = {}
     if model["category"] in ["cv/classification", "cv/semantic_segmentation"]:
@@ -132,6 +121,47 @@ def main():
             logging.debug(f"The result of {model['model_name']} is\n{json.dumps(result, indent=4)}")
         logging.info(f"End running {model['model_name']} test case.")
 
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description="")
+    parser.add_argument("--model", type=str, help="model name, e.g: alexnet; use 'all' with MODEL_LIST env for full suite")
+    args = parser.parse_args()
+
+    if args.model:
+        test_model = args.model
+    else:
+        test_model = os.environ.get("TEST_CASE")
+    logging.info(f"Test case to run: {test_model}")
+    if not test_model:
+        logging.error("test model case is empty")
+        sys.exit(-1)
+    batch_size = os.environ.get("BS_LISTS")
+    model_framework = os.environ.get("MODEL_FW").lower()
+    whl_url = os.environ.get("WHL_URL")
+    utils.ensure_numactl_installed()
+
+    model_list = _parse_model_list()
+    if test_model.lower() in ("all", "full") or model_list:
+        if not model_list:
+            logging.error("MODEL_LIST is empty; pass comma-separated models via env/config")
+            sys.exit(-1)
+        aggregate = {"name": "all", "status": "PASS", "result": {}, "models": {}}
+        for name in model_list:
+            logging.info(f"===== MODEL_LIST item: {name} =====")
+            one = run_single_model(name, batch_size, model_framework, whl_url)
+            logging.info(f"Full text result: {one}")
+            aggregate["models"][name] = one
+            if str((one or {}).get("status", "")).upper() == "FAIL" or not one:
+                aggregate["status"] = "FAIL"
+        logging.info(f"Full text result: {aggregate}")
+        return
+
+    if not get_model_config(test_model, model_framework):
+        logging.error("mode config is empty")
+        sys.exit(-1)
+    result = run_single_model(test_model, batch_size, model_framework, whl_url)
     logging.info(f"Full text result: {result}")
 
 def get_model_config(mode_name, model_framework):
