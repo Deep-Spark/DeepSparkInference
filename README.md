@@ -28,7 +28,7 @@
 
 ### 大语言模型（LLM）
 
-| Model                         | Engine       | Supported                                                          | IXUCA SDK |
+| Model                         | Engine       | Supported                                                          | SDK |
 |-------------------------------|--------------|--------------------------------------------------------------------|-----------|
 | Baichuan2-7B                  | `vLLM`       | [✅](models/nlp/llm/baichuan2-7b/vllm)                              | 4.3.0     |
 | ChatGLM-3-6B                  | `vLLM`       | [✅](models/nlp/llm/chatglm3-6b/vllm)                               | 4.3.0     |
@@ -101,7 +101,7 @@
 
 #### 视觉分类
 
-| Model                  | Prec. | IGIE                                                   | ixRT                                                      | IXUCA SDK |
+| Model                  | Prec. | IGIE                                                   | ixRT                                                      | SDK |
 |------------------------|-------|--------------------------------------------------------|-----------------------------------------------------------|-----------|
 | AlexNet                | FP16  | [✅](models/cv/classification/alexnet/igie)             | [✅](models/cv/classification/alexnet/ixrt)                | 4.3.0     |
 |                        | INT8  | [✅](models/cv/classification/alexnet/igie)             | [✅](models/cv/classification/alexnet/ixrt)                | 4.3.0     |
@@ -193,7 +193,7 @@
 | ResNeXt50_32x4d        | FP16  | [✅](models/cv/classification/resnext50_32x4d/igie)     | [✅](models/cv/classification/resnext50_32x4d/ixrt)        | 4.3.0     |
 | ResNeXt101_64x4d       | FP16  | [✅](models/cv/classification/resnext101_64x4d/igie)    | [✅](models/cv/classification/resnext101_64x4d/ixrt)       | 4.3.0     |
 | ResNeXt101_32x8d       | FP16  | [✅](models/cv/classification/resnext101_32x8d/igie)    | [✅](models/cv/classification/resnext101_32x8d/ixrt)       | 4.3.0     |
-| SEResNet50             | FP16  | [✅](models/cv/classification/se_resnet50/igie)         |                                                           | 4.3.0     |
+| SEResNet50             | FP16  | [✅](models/cv/classification/seresnet50/igie)         |                                                           | 4.3.0     |
 | ShuffleNetV1           | FP16  | [✅](models/cv/classification/shufflenet_v1/igie)      | [✅](models/cv/classification/shufflenet_v1/ixrt)          | 4.4.0     |
 | ShuffleNetV2_x0_5      | FP16  | [✅](models/cv/classification/shufflenetv2_x0_5/igie)   | [✅](models/cv/classification/shufflenetv2_x0_5/ixrt)      | 4.3.0     |
 | ShuffleNetV2_x1_0      | FP16  | [✅](models/cv/classification/shufflenetv2_x1_0/igie)   | [✅](models/cv/classification/shufflenetv2_x1_0/ixrt)      | 4.3.0     |
@@ -217,7 +217,7 @@
 | VGG16-BN               | FP16  | [✅](models/cv/classification/vgg16_bn/igie)            |                                                           | 5.0.0     |
 | VGG19                  | FP16  | [✅](models/cv/classification/vgg19/igie)               |                                                           | 4.3.0     |
 | VGG19_BN               | FP16  | [✅](models/cv/classification/vgg19_bn/igie)            |                                                           | 4.3.0     |
-| ViT                    | FP16  | [✅](models/cv/classification/vit/igie)                 | [✅](models/cv/classification/vit/ixit)                 | 4.3.0     |
+| ViT                    | FP16  | [✅](models/cv/classification/vit/igie)                 | [✅](models/cv/classification/vit/ixrt)                 | 4.3.0     |
 | ViT-B-32               | FP16  | [✅](models/cv/classification/vit_b_32/igie)            |                                                           | 4.4.0     |
 | ViT-L-14               | FP16  | [✅](models/cv/classification/vit_l_14/igie)            |                                                           | 4.4.0     |
 | Wide ResNet50          | FP16  | [✅](models/cv/classification/wide_resnet50/igie)       | [✅](models/cv/classification/wide_resnet50/ixrt)          | 4.3.0     |
@@ -227,7 +227,7 @@
 
 #### 目标检测
 
-| Model      | Prec. | IGIE                                            | ixRT                                            | IXUCA SDK |
+| Model      | Prec. | IGIE                                            | ixRT                                            | SDK |
 |------------|-------|-------------------------------------------------|-------------------------------------------------|-----------|
 | ATSS       | FP16  | [✅](models/cv/object_detection/atss/igie)       | [✅](models/cv/object_detection/atss/ixrt)       | 4.3.0     |
 | CenterNet  | FP16  | [✅](models/cv/object_detection/centernet/igie)  | [✅](models/cv/object_detection/centernet/ixrt)  | 4.3.0     |
@@ -250,7 +250,7 @@
 | YOLOv3     | FP16  | [✅](models/cv/object_detection/yolov3/igie)     | [✅](models/cv/object_detection/yolov3/ixrt)     | 4.3.0     |
 |            | INT8  | [✅](models/cv/object_detection/yolov3/igie)     | [✅](models/cv/object_detection/yolov3/ixrt)     | 4.3.0     |
 | YOLOv4     | FP16  | [✅](models/cv/object_detection/yolov4/igie)     | [✅](models/cv/object_detection/yolov4/ixrt)     | 4.3.0     |
-|            | INT8  | [✅](models/cv/object_detection/yolov4/igie)     | [✅](models/cv/object_detection/yolov4/ixrt   | 4.3.0     |
+|            | INT8  | [✅](models/cv/object_detection/yolov4/igie)     | [✅](models/cv/object_detection/yolov4/ixrt)   | 4.3.0     |
 | YOLOv5m    | FP16  | [✅](models/cv/object_detection/yolov5m/igie)     | [✅](models/cv/object_detection/yolov5m/ixrt)     | 4.3.0     |
 |            | INT8  | [✅](models/cv/object_detection/yolov5m/igie)     | [✅](models/cv/object_detection/yolov5m/ixrt)     | 4.3.0     |
 | YOLOv5s    | FP16  | [✅](models/cv/object_detection/yolov5s/igie)    | [✅](models/cv/object_detection/yolov5s/ixrt)    | 4.3.0     |
@@ -286,17 +286,17 @@
 |            | INT8  | [✅](models/cv/object_detection/yoloxm/igie)      | [✅](models/cv/object_detection/yoloxm/ixrt)      | 4.3.0     |
 
 
-| Model      | Prec. | PaddlePaddle                                            | IXUCA SDK |
+| Model      | Prec. | PaddlePaddle                                            | SDK |
 |------------|-------|---------------------------------------------------------|-----------|
 | RTDETR     | FP16  | [✅](models/cv/object_detection/rtdetr/paddlepaddle)    | 5.0.0  |
 
-| Model      | Prec. | Pytorch                                            | IXUCA SDK |
+| Model      | Prec. | Pytorch                                            | SDK |
 |------------|-------|-------------------------------------------------|-----------|
 | YOLOv8n       | FP16  | [✅](models/cv/object_detection/yolov8n/pytorch)   | 5.0.0    |
 
 #### 人脸识别
 
-| Model   | Prec. | IGIE | ixRT                                         | IXUCA SDK |
+| Model   | Prec. | IGIE | ixRT                                         | SDK |
 |---------|-------|------|----------------------------------------------|-----------|
 | Arcface | FP16  | [✅](models/cv/face_recognition/arcface/igie)  |    | 5.0.0     |
 | FaceNet | FP16  |      | [✅](models/cv/face_recognition/facenet/ixrt) | 4.3.0     |
@@ -305,7 +305,7 @@
 
 #### 光学字符识别（OCR）
 
-| Model         | Prec. | IGIE                                  |     ixRT                              | IXUCA SDK |
+| Model         | Prec. | IGIE                                  |     ixRT                              | SDK |
 |---------------|-------|---------------------------------------|---------------------------------------|-----------|
 | CRNN          | FP16  |                                         | [✅](models/cv/ocr/crnn/ixrt)      |  4.4.0     |
 | DBNet         | FP16  |                                        |  [✅](models/cv/ocr/dbnet/ixrt)     |  4.4.0     |
@@ -315,7 +315,7 @@
 
 #### 姿态估计
 
-| Model                | Prec. | IGIE                                          | ixRT                                                     | IXUCA SDK |
+| Model                | Prec. | IGIE                                          | ixRT                                                     | SDK |
 |----------------------|-------|-----------------------------------------------|----------------------------------------------------------|-----------|
 | HRNetPose            | FP16  | [✅](models/cv/pose_estimation/hrnetpose/igie) |                                                          | 4.3.0     |
 | Lightweight OpenPose | FP16  |                                               | [✅](models/cv/pose_estimation/lightweight_openpose/ixrt) | 4.3.0     |
@@ -324,21 +324,21 @@
 
 #### 实例分割
 
-| Model      | Prec. | IGIE | ixRT                                                | IXUCA SDK |
+| Model      | Prec. | IGIE | ixRT                                                | SDK |
 |------------|-------|------|-----------------------------------------------------|-----------|
 | Mask R-CNN | FP16  |      | [✅](models/cv/instance_segmentation/mask_rcnn/ixrt) | 4.2.0     |
 | SOLOv1     | FP16  |      | [✅](models/cv/instance_segmentation/solov1/ixrt)    | 4.3.0     |
 
 #### 语义分割
 
-| Model | Prec. | IGIE                                           | ixRT                                           | IXUCA SDK |
+| Model | Prec. | IGIE                                           | ixRT                                           | SDK |
 |-------|-------|------------------------------------------------|------------------------------------------------|-----------|
 | DDRNet | FP16  |                                               | [✅](models/cv/semantic_segmentation/ddrnet/ixrt)  | 4.4.0     |
 | UNet  | FP16  | [✅](models/cv/semantic_segmentation/unet/igie) | [✅](models/cv/semantic_segmentation/unet/ixrt)  | 4.3.0     |
 
 #### 多目标跟踪
 
-| Model               | Prec. | IGIE                                               | ixRT | IXUCA SDK |
+| Model               | Prec. | IGIE                                               | ixRT | SDK |
 |---------------------|-------|----------------------------------------------------|------|-----------|
 | FastReID            | FP16  | [✅](models/cv/multi_object_tracking/fastreid/igie) | [✅](models/cv/multi_object_tracking/fastreid/ixrt) | 4.3.0     |
 | DeepSort            | FP16  | [✅](models/cv/multi_object_tracking/deepsort/igie) | [✅](models/cv/multi_object_tracking/deepsort/ixrt) | 4.3.0     |
@@ -347,7 +347,7 @@
 
 ### 多模态
 
-| Model               | Engine   |    Supported                                                           | IXUCA SDK |
+| Model               | Engine   |    Supported                                                           | SDK |
 |---------------------|----------|------------------------------------------------------------------------|-----------|
 | Aria                |   vLLM   | [✅](models/multimodal/vision_language_model/aria/vllm)                | 4.3.0     |
 | Chameleon-7B        |   vLLM   | [✅](models/multimodal/vision_language_model/chameleon_7b/vllm)        | 4.3.0     |
@@ -365,7 +365,7 @@
 | Llama-3.2           |   vLLM   | [✅](models/multimodal/vision_language_model/llama-3.2/vllm)           | 4.3.0     |
 | MOSS-Image          | ComfyUI  | [✅](models/multimodal/diffusion_model/moss-image/comfyui)             | 5.0.0     |
 | Pixtral             |   vLLM   | [✅](models/multimodal/vision_language_model/pixtral/vllm)             | 4.3.0     |
-| Qwen-Image          |   ComfyUI  | [✅](models/multimodal/vision_language_model/qwen-image/comfyui)     | 4.4.0     |
+| Qwen-Image          |   ComfyUI  | [✅](models/multimodal/diffusion_model/qwen-image/comfyui)     | 4.4.0     |
 | Qwen-Image-2.1      | Diffusers  | [✅](models/multimodal/diffusion_model/qwen-image-2.1/diffusers)     | 5.0.0     |
 | Qwen-Image-2.1-Turbo | Diffusers  | [✅](models/multimodal/diffusion_model/qwen-image-2.1-turbo/diffusers) | 5.0.0     |
 | Stable Diffusion 1.5 | Diffusers   | [✅](models/multimodal/diffusion_model/stable-diffusion-1.5/diffusers)  | 4.3.0     |
@@ -380,7 +380,7 @@
 
 #### 预训练语言模型（PLM）
 
-| Model            | Prec. | IGIE                                      | ixRT                                      | IXUCA SDK |
+| Model            | Prec. | IGIE                                      | ixRT                                      | SDK |
 |------------------|-------|-------------------------------------------|-------------------------------------------|-----------|
 | ALBERT           | FP16  |                                           | [✅](models/nlp/plm/albert/ixrt)           | 4.3.0     |
 | BERT Base NER    | INT8  | [✅](models/nlp/plm/bert_base_ner/igie)    |                                           | 4.3.0     |
@@ -397,7 +397,7 @@
 
 #### 语音识别
 
-| Model           | Prec. | IGIE                                                | ixRT                                                      | IXUCA SDK |
+| Model           | Prec. | IGIE                                                | ixRT                                                      | SDK |
 |-----------------|-------|-----------------------------------------------------|-----------------------------------------------------------|-----------|
 | Conformer       | FP16  | [✅](models/audio/speech_recognition/conformer/igie) | [✅](models/audio/speech_recognition/conformer/ixrt)       | 4.3.0     |
 | DeepSpeech2     | FP16  |                                                      | [✅](models/speech/speech_recognition/deepspeech2/ixrt)     | 4.4.0     |
@@ -407,7 +407,7 @@
 
 #### 推荐系统
 
-| Model       | Prec. | IGIE | ixRT                                                 | IXUCA SDK |
+| Model       | Prec. | IGIE | ixRT                                                 | SDK |
 |-------------|-------|------|------------------------------------------------------|-----------|
 | Wide & Deep | FP16  |      | [✅](models/others/recommendation/wide_and_deep/ixrt) | 4.3.0     |
 
