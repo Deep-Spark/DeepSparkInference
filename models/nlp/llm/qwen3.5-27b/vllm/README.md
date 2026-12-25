@@ -8,7 +8,7 @@ Qwen3.5-27B-W8A8 is the INT8 (W8A8) quantized checkpoint of the same architectur
 
 ## Supported Environments
 
-| GPU | [IXUCA SDK](https://gitee.com/deep-spark/deepspark#%E5%A4%A9%E6%95%B0%E6%99%BA%E7%AE%97%E8%BD%AF%E4%BB%B6%E6%A0%88-ixuca) | Release | Branch |
+| GPU | [SDK](https://developer.iluvatar.com/downloads) | Release | Branch |
 | :----: | :----: | :----: | :----: |
 | MR-V100 | 5.0.0 | 26.09 | release/26.09 |
 

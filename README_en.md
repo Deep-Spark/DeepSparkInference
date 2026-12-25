@@ -12,31 +12,26 @@
 </div>
 <br>
 
-DeepSparkInference ModelZoo, as a core project of the DeepSpark open-source community, was officially open-sourced in
-March 2024. The first release selected 48 inference model examples, covering fields such as computer vision, natural
-language processing, and speech recognition. More AI domains will be gradually expanded in the future.
+## Introduction
 
-The models in DeepSparkInference provide inference examples and guidance documents for running on inference engines IGIE
-or ixRT self-developed by Iluvatar CoreX. Some models provide evaluation results based on the self-developed GPGPU
-Zhikai 100.
+`DeepSparkInference` is a core inference ModelZoo of the DeepSpark open-source community built for domestic GPGPU ecosystems. It provides **350+ inference examples**, covering Large Language Models (LLM), Multimodal models (vision-language models and image/video diffusion models), Computer Vision (classification, object detection, OCR, segmentation, pose estimation, tracking, etc.), Natural Language Processing (PLM), Speech (ASR and TTS), and Recommendation Systems.
 
-IGIE (Iluvatar GPU Inference Engine) is a high-performance, highly gene, and end-to-end AI inference engine developed
-based on the TVM framework. It supports multi-framework model, quantization, graph optimization, multi-operator library
-support, multi-backend support, and automatic operator tuning, providing an easy-to-deploy, high-throughput, and
-low-latency complete solution for inference scenarios.
+`DeepSparkInference` offers out-of-the-box inference scripts, quantization recipes, and deployment guides. In addition to Iluvatar CoreX's self-developed inference engines `IGIE` and `ixRT`, it supports a broad ecosystem of open-source inference frameworks including `vLLM`, `Transformers`, `Diffusers`, `xDiT`, `FastDeploy`, `LMDeploy` and `TRT-LLM`. Selected models also include accuracy and performance benchmarks on Iluvatar CoreX GPGPUs.
 
-ixRT (Iluvatar CoreX RunTime) is a high-performance inference engine independently developed by Iluvatar CoreX, focusing
-on maximizing the performance of Iluvatar CoreX's GPGPU and achieving high-performance inference for models in various
-fields. ixRT supports features such as dynamic shape inference, plugins, and INT8/FP16 inference.
+- **[`IGIE`](https://developer.iluvatar.com/doc-booklets/5.0.0/booklets/igie_html_toc/page_02.html)** (Iluvatar GPU Inference Engine): A high-performance, highly general, end-to-end AI inference engine built on TVM. It supports multi-framework model import, quantization, graph optimization, multi-operator libraries, multi-backend execution, and automatic operator tuning for easy deployment with high throughput and low latency.
+- **[`ixRT`](https://developer.iluvatar.com/doc-booklets/5.0.0/booklets/ixrt_html_toc/page_03.html)** (Iluvatar CoreX RunTime): A high-performance inference engine independently developed by Iluvatar CoreX to maximize GPGPU utilization, supporting dynamic shape inference, custom plugins, and INT8/FP16 inference.
 
-DeepSparkInference will be updated quarterly, and model categories will be gradually enriched, with large model
-inference to be expanded in the future.
+`DeepSparkInference` is updated quarterly, continuously expanding inference best practices across frontier LLMs, multimodal models, and real-world applications.
+
+## SDK & Docker Image
+
+You can visit the [`Iluvatar Developer | Downloads`](https://developer.iluvatar.com/downloads) to obtain the Iluvatar CoreX SDK and docker images.
 
 ## ModelZoo
 
 ### LLM (Large Language Model)
 
-| Model                         | Engine       | Supported                                                          | IXUCA SDK |
+| Model                         | Engine       | Supported                                                          | SDK |
 |-------------------------------|--------------|--------------------------------------------------------------------|-----------|
 | Baichuan2-7B                  | `vLLM`       | [✅](models/nlp/llm/baichuan2-7b/vllm)                              | 4.3.0     |
 | ChatGLM-3-6B                  | `vLLM`       | [✅](models/nlp/llm/chatglm3-6b/vllm)                               | 4.3.0     |
@@ -109,7 +104,7 @@ inference to be expanded in the future.
 
 #### Classification
 
-| Model                  | Prec. | IGIE                                                   | ixRT                                                      | IXUCA SDK |
+| Model                  | Prec. | IGIE                                                   | ixRT                                                      | SDK |
 |------------------------|-------|--------------------------------------------------------|-----------------------------------------------------------|-----------|
 | AlexNet                | FP16  | [✅](models/cv/classification/alexnet/igie)             | [✅](models/cv/classification/alexnet/ixrt)                | 4.3.0     |
 |                        | INT8  | [✅](models/cv/classification/alexnet/igie)             | [✅](models/cv/classification/alexnet/ixrt)                | 4.3.0     |
@@ -201,7 +196,7 @@ inference to be expanded in the future.
 | ResNeXt50_32x4d        | FP16  | [✅](models/cv/classification/resnext50_32x4d/igie)     | [✅](models/cv/classification/resnext50_32x4d/ixrt)        | 4.3.0     |
 | ResNeXt101_64x4d       | FP16  | [✅](models/cv/classification/resnext101_64x4d/igie)    | [✅](models/cv/classification/resnext101_64x4d/ixrt)       | 4.3.0     |
 | ResNeXt101_32x8d       | FP16  | [✅](models/cv/classification/resnext101_32x8d/igie)    | [✅](models/cv/classification/resnext101_32x8d/ixrt)       | 4.3.0     |
-| SEResNet50             | FP16  | [✅](models/cv/classification/se_resnet50/igie)         |                                                           | 4.3.0     |
+| SEResNet50             | FP16  | [✅](models/cv/classification/seresnet50/igie)         |                                                           | 4.3.0     |
 | ShuffleNetV1           | FP16  | [✅](models/cv/classification/shufflenet_v1/igie)      | [✅](models/cv/classification/shufflenet_v1/ixrt)          | 4.4.0     |
 | ShuffleNetV2_x0_5      | FP16  | [✅](models/cv/classification/shufflenetv2_x0_5/igie)   | [✅](models/cv/classification/shufflenetv2_x0_5/ixrt)      | 4.3.0     |
 | ShuffleNetV2_x1_0      | FP16  | [✅](models/cv/classification/shufflenetv2_x1_0/igie)   | [✅](models/cv/classification/shufflenetv2_x1_0/ixrt)      | 4.3.0     |
@@ -225,7 +220,7 @@ inference to be expanded in the future.
 | VGG16-BN               | FP16  | [✅](models/cv/classification/vgg16_bn/igie)            |                                                           | 5.0.0     |
 | VGG19                  | FP16  | [✅](models/cv/classification/vgg19/igie)               |                                                           | 4.3.0     |
 | VGG19_BN               | FP16  | [✅](models/cv/classification/vgg19_bn/igie)            |                                                           | 4.3.0     |
-| ViT                    | FP16  | [✅](models/cv/classification/vit/igie)                 | [✅](models/cv/classification/vit/ixit)                 | 4.3.0     |
+| ViT                    | FP16  | [✅](models/cv/classification/vit/igie)                 | [✅](models/cv/classification/vit/ixrt)                 | 4.3.0     |
 | ViT-B-32               | FP16  | [✅](models/cv/classification/vit_b_32/igie)            |                                                           | 4.4.0     |
 | ViT-L-14               | FP16  | [✅](models/cv/classification/vit_l_14/igie)            |                                                           | 4.4.0     |
 | Wide ResNet50          | FP16  | [✅](models/cv/classification/wide_resnet50/igie)       | [✅](models/cv/classification/wide_resnet50/ixrt)          | 4.3.0     |
@@ -235,11 +230,11 @@ inference to be expanded in the future.
 
 #### Object Detection
 
-| Model      | Prec. | IGIE                                            | ixRT                                            | IXUCA SDK |
+| Model      | Prec. | IGIE                                            | ixRT                                            | SDK |
 |------------|-------|-------------------------------------------------|-------------------------------------------------|-----------|
 | ATSS       | FP16  | [✅](models/cv/object_detection/atss/igie)       | [✅](models/cv/object_detection/atss/ixrt)       | 4.3.0     |
 | CenterNet  | FP16  | [✅](models/cv/object_detection/centernet/igie)  | [✅](models/cv/object_detection/centernet/ixrt)  | 4.3.0     |
-| DETR       | FP16  |                                                 | [✅](models/cv/object_detection/detr/ixrt)       | 4.3.0     |
+| DETR       | FP16  | [✅](models/cv/object_detection/detr/igie)       | [✅](models/cv/object_detection/detr/ixrt)       | 4.3.0     |
 | FCOS       | FP16  | [✅](models/cv/object_detection/fcos/igie)       | [✅](models/cv/object_detection/fcos/ixrt)       | 4.3.0     |
 | FoveaBox   | FP16  | [✅](models/cv/object_detection/foveabox/igie)   | [✅](models/cv/object_detection/foveabox/ixrt)   | 4.3.0     |
 | FSAF       | FP16  | [✅](models/cv/object_detection/fsaf/igie)       | [✅](models/cv/object_detection/fsaf/ixrt)       | 4.3.0     |
@@ -258,7 +253,7 @@ inference to be expanded in the future.
 | YOLOv3     | FP16  | [✅](models/cv/object_detection/yolov3/igie)     | [✅](models/cv/object_detection/yolov3/ixrt)     | 4.3.0     |
 |            | INT8  | [✅](models/cv/object_detection/yolov3/igie)     | [✅](models/cv/object_detection/yolov3/ixrt)     | 4.3.0     |
 | YOLOv4     | FP16  | [✅](models/cv/object_detection/yolov4/igie)     | [✅](models/cv/object_detection/yolov4/ixrt)     | 4.3.0     |
-|            | INT8  | [✅](models/cv/object_detection/yolov4/igie16)   | [✅](models/cv/object_detection/yolov4/ixrt16)   | 4.3.0     |
+|            | INT8  | [✅](models/cv/object_detection/yolov4/igie)   | [✅](models/cv/object_detection/yolov4/ixrt)   | 4.3.0     |
 | YOLOv5m    | FP16  | [✅](models/cv/object_detection/yolov5m/igie)     | [✅](models/cv/object_detection/yolov5m/ixrt)     | 4.3.0     |
 |            | INT8  | [✅](models/cv/object_detection/yolov5m/igie)     | [✅](models/cv/object_detection/yolov5m/ixrt)     | 4.3.0     |
 | YOLOv5s    | FP16  | [✅](models/cv/object_detection/yolov5s/igie)    | [✅](models/cv/object_detection/yolov5s/ixrt)    | 4.3.0     |
@@ -293,17 +288,17 @@ inference to be expanded in the future.
 | YOLOXm     | FP16  | [✅](models/cv/object_detection/yoloxm/igie)      | [✅](models/cv/object_detection/yoloxm/ixrt)      | 4.3.0     |
 |            | INT8  | [✅](models/cv/object_detection/yoloxm/igie)      | [✅](models/cv/object_detection/yoloxm/ixrt)      | 4.3.0     |
 
-| Model      | Prec. | PaddlePaddle                                            | IXUCA SDK |
+| Model      | Prec. | PaddlePaddle                                            | SDK |
 |------------|-------|---------------------------------------------------------|-----------|
 | RTDETR     | FP16  | [✅](models/cv/object_detection/rtdetr/paddlepaddle)    | 5.0.0  |
 
-| Model      | Prec. | Pytorch                                            | IXUCA SDK |
+| Model      | Prec. | Pytorch                                            | SDK |
 |------------|-------|-------------------------------------------------|-----------|
 | YOLOv8n       | FP16  | [✅](models/cv/object_detection/yolov8n/pytorch)   | 5.0.0    |
 
 #### Face Recognition
 
-| Model   | Prec. | IGIE | ixRT                                         | IXUCA SDK |
+| Model   | Prec. | IGIE | ixRT                                         | SDK |
 |---------|-------|------|----------------------------------------------|-----------|
 | Arcface | FP16  | [✅](models/cv/face_recognition/arcface/igie)  |    | 5.0.0     |
 | FaceNet | FP16  |      | [✅](models/cv/face_recognition/facenet/ixrt) | 4.3.0     |
@@ -312,7 +307,7 @@ inference to be expanded in the future.
 
 #### OCR (Optical Character Recognition)
 
-| Model         | Prec. | IGIE                                  |     ixRT                              | IXUCA SDK |
+| Model         | Prec. | IGIE                                  |     ixRT                              | SDK |
 |---------------|-------|---------------------------------------|---------------------------------------|-----------|
 | CRNN          | FP16  |                                         | [✅](models/cv/ocr/crnn/ixrt)      |  4.4.0     |
 | DBNet         | FP16  |                                        |  [✅](models/cv/ocr/dbnet/ixrt)     |  4.4.0     |
@@ -322,7 +317,7 @@ inference to be expanded in the future.
 
 #### Pose Estimation
 
-| Model                | Prec. | IGIE                                          | ixRT                                                     | IXUCA SDK |
+| Model                | Prec. | IGIE                                          | ixRT                                                     | SDK |
 |----------------------|-------|-----------------------------------------------|----------------------------------------------------------|-----------|
 | HRNetPose            | FP16  | [✅](models/cv/pose_estimation/hrnetpose/igie) |                                                          | 4.3.0     |
 | Lightweight OpenPose | FP16  |                                               | [✅](models/cv/pose_estimation/lightweight_openpose/ixrt) | 4.3.0     |
@@ -331,21 +326,21 @@ inference to be expanded in the future.
 
 #### Instance Segmentation
 
-| Model      | Prec. | IGIE | ixRT                                                | IXUCA SDK |
+| Model      | Prec. | IGIE | ixRT                                                | SDK |
 |------------|-------|------|-----------------------------------------------------|-----------|
 | Mask R-CNN | FP16  |      | [✅](models/cv/instance_segmentation/mask_rcnn/ixrt) | 4.2.0     |
 | SOLOv1     | FP16  |      | [✅](models/cv/instance_segmentation/solov1/ixrt)    | 4.3.0     |
 
 #### Semantic Segmentation
 
-| Model | Prec. | IGIE                                           | ixRT                                           | IXUCA SDK |
+| Model | Prec. | IGIE                                           | ixRT                                           | SDK |
 |-------|-------|------------------------------------------------|------------------------------------------------|-----------|
 | DDRNet | FP16  |                                               | [✅](models/cv/semantic_segmentation/ddrnet/ixrt)  | 4.4.0     |
 | UNet  | FP16  | [✅](models/cv/semantic_segmentation/unet/igie) | [✅](models/cv/semantic_segmentation/unet/ixrt)  | 4.3.0     |
 
 #### Multi-Object Tracking
 
-| Model               | Prec. | IGIE                                               | ixRT | IXUCA SDK |
+| Model               | Prec. | IGIE                                               | ixRT | SDK |
 |---------------------|-------|----------------------------------------------------|------|-----------|
 | FastReID            | FP16  | [✅](models/cv/multi_object_tracking/fastreid/igie) | [✅](models/cv/multi_object_tracking/fastreid/ixrt) | 4.3.0     |
 | DeepSort            | FP16  | [✅](models/cv/multi_object_tracking/deepsort/igie) | [✅](models/cv/multi_object_tracking/deepsort/ixrt) | 4.3.0     |
@@ -354,7 +349,7 @@ inference to be expanded in the future.
 
 ### Multimodal
 
-| Model               | Engine   |    Supported                                                           | IXUCA SDK |
+| Model               | Engine   |    Supported                                                           | SDK |
 |---------------------|----------|------------------------------------------------------------------------|-----------|
 | Aria                |   vLLM   | [✅](models/multimodal/vision_language_model/aria/vllm)                | 4.3.0     |
 | Chameleon-7B        |   vLLM   | [✅](models/multimodal/vision_language_model/chameleon_7b/vllm)        | 4.3.0     |
@@ -372,7 +367,7 @@ inference to be expanded in the future.
 | Llama-3.2           |   vLLM   | [✅](models/multimodal/vision_language_model/llama-3.2/vllm)           | 4.3.0     |
 | MOSS-Image          | ComfyUI  | [✅](models/multimodal/diffusion_model/moss-image/comfyui)             | 5.0.0     |
 | Pixtral             |   vLLM   | [✅](models/multimodal/vision_language_model/pixtral/vllm)             | 4.3.0     |
-| Qwen-Image          |   ComfyUI  | [✅](models/multimodal/vision_language_model/qwen-image/comfyui)     | 4.4.0     |
+| Qwen-Image          |   ComfyUI  | [✅](models/multimodal/diffusion_model/qwen-image/comfyui)     | 4.4.0     |
 | Qwen-Image-2.1      | Diffusers  | [✅](models/multimodal/diffusion_model/qwen-image-2.1/diffusers)     | 5.0.0     |
 | Qwen-Image-2.1-Turbo | Diffusers  | [✅](models/multimodal/diffusion_model/qwen-image-2.1-turbo/diffusers) | 5.0.0     |
 | Stable Diffusion 1.5 | Diffusers   | [✅](models/multimodal/diffusion_model/stable-diffusion-1.5/diffusers)  | 4.3.0     |
@@ -387,7 +382,7 @@ inference to be expanded in the future.
 
 #### PLM (Pre-trained Language Model)
 
-| Model            | Prec. | IGIE                                      | ixRT                                      | IXUCA SDK |
+| Model            | Prec. | IGIE                                      | ixRT                                      | SDK |
 |------------------|-------|-------------------------------------------|-------------------------------------------|-----------|
 | ALBERT           | FP16  |                                           | [✅](models/nlp/plm/albert/ixrt)           | 4.3.0     |
 | BERT Base NER    | INT8  | [✅](models/nlp/plm/bert_base_ner/igie)    |                                           | 4.3.0     |
@@ -404,7 +399,7 @@ inference to be expanded in the future.
 
 #### Speech Recognition
 
-| Model           | Prec. | IGIE                                                | ixRT                                                      | IXUCA SDK |
+| Model           | Prec. | IGIE                                                | ixRT                                                      | SDK |
 |-----------------|-------|-----------------------------------------------------|-----------------------------------------------------------|-----------|
 | Conformer       | FP16  | [✅](models/audio/speech_recognition/conformer/igie) | [✅](models/audio/speech_recognition/conformer/ixrt)       | 4.3.0     |
 | DeepSpeech2     | FP16  |                                                      | [✅](models/speech/speech_recognition/deepspeech2/ixrt)     | 4.4.0     |
@@ -414,15 +409,9 @@ inference to be expanded in the future.
 
 #### Recommendation Systems
 
-| Model       | Prec. | IGIE | ixRT                                                 | IXUCA SDK |
+| Model       | Prec. | IGIE | ixRT                                                 | SDK |
 |-------------|-------|------|------------------------------------------------------|-----------|
 | Wide & Deep | FP16  |      | [✅](models/others/recommendation/wide_and_deep/ixrt) | 4.3.0     |
-
----
-
-## SDK && Docker
-
-You can visit the [Iluvatar Developer](https://developer.iluvatar.com/) to obtain the IXUCA software stack and docker container.
 
 ## Community
 
@@ -450,7 +439,7 @@ non-commercial research and education purposes.
 To dataset owners:
 
 If you do not want your dataset to be published on DeepSparkInference or wish to update the dataset that belongs to you
-on DeepSparkInference, please submit an issue on Gitee or Github. We will delete or update it according to your issue.
+on DeepSparkInference, please submit an issue on Gitee or GitHub. We will delete or update it according to your issue.
 We sincerely appreciate your support and contributions to our community.
 
 ## License

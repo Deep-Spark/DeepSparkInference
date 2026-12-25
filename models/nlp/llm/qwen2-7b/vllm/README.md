@@ -15,7 +15,7 @@ Qwen2-7B-Instruct supports a context length of up to 131,072 tokens, enabling th
 
 ## Supported Environments
 
-| GPU | [IXUCA SDK](https://gitee.com/deep-spark/deepspark#%E5%A4%A9%E6%95%B0%E6%99%BA%E7%AE%97%E8%BD%AF%E4%BB%B6%E6%A0%88-ixuca) | Release | Branch |
+| GPU | [SDK](https://developer.iluvatar.com/downloads) | Release | Branch |
 | :----: | :----: | :----: | :----: |
 | MR-V100 | 5.0.0 | 26.09 | release/26.09 |
 | MR-V100 | 4.4.0 | 26.06 | release/26.06 |
