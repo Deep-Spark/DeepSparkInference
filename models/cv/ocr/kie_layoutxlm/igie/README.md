@@ -1,4 +1,4 @@
-# LayoutXLM (IGIE)
+# KIE-LayoutXLM (IGIE)
 
 ## Model Description
 

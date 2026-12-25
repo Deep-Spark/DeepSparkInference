@@ -1,4 +1,4 @@
-# DeiT-tiny (IGIE)
+# DeiT-Tiny (IGIE)
 
 ## Model Description
 

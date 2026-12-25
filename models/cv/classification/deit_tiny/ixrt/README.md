@@ -1,4 +1,4 @@
-# DeiT-tiny (ixRT)
+# DeiT-Tiny (ixRT)
 
 ## Model Description
 

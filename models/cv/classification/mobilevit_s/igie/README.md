@@ -1,4 +1,4 @@
-# Mobilevit_s (IGIE)
+# MobileViT-S (IGIE)
 
 ## Model Description
 

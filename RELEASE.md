@@ -5,9 +5,9 @@
 
 ## Release Versioning
 
-本项目采用基于发布年月的版本号命名策略，格式为 YY.MM，发布节奏为按季度发布，一般在每年的 3/6/9/12 月发布正式版本，版本号对应为 YY.03/YY.06/YY.09/YY.12。已发布版本与 IXUCA SDK 关联关系如下表所示：
+本项目采用基于发布年月的版本号命名策略，格式为 YY.MM，发布节奏为按季度发布，一般在每年的 3/6/9/12 月发布正式版本，版本号对应为 YY.03/YY.06/YY.09/YY.12。已发布版本与 SDK 关联关系如下表所示：
 
-| Release Date | Release Version | IXUCA SDK |
+| Release Date | Release Version | SDK       |
 |--------------|-----------------|-----------|
 | Dec 2026     | 26.12           | v5.0.0    |
 | Sep 2026     | 26.09           | v5.0.0    |
@@ -41,7 +41,7 @@
   <tr>
       <td>YOLO26x</td>
       <td>YOLO26n-sem</td>
-      <td>YOLO26-seg</td>
+      <td>YOLO26n-seg</td>
   </tr>
   <tr>
       <td>CenterPoint</td>
@@ -77,7 +77,7 @@
 * 将模型文档中的 SDK 下载链接更新为天数开发者网站（developer website）
 * 适配 vLLM 0.27.1，修复 asdict 默认开启离线容错配置（FaultToleranceConfig）的问题
 * 为 DeepSeek-R1-distill 离线推理显式设置 --enforce-eager
-* 使用 IxRT 内置算子替换 CustomFC/QKV/Gelu/FFN 及 CustomQkvCrossToContext 插件
+* 使用 ixRT 内置算子替换 CustomFC/QKV/Gelu/FFN 及 CustomQkvCrossToContext 插件
 * 修复 CI prepare.sh 安装 numactl 前未刷新 apt 列表的问题
 * 适配 ixRT Conformer 的 dataloader 加载流程
 * 更新 mmcv 与 yolov8n 的 ultralytics 版本依赖

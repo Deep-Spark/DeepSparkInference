@@ -1,4 +1,4 @@
-# EfficientNet_v2_s (IGIE)
+# EfficientNetV2_s (IGIE)
 
 ## Model Description
 

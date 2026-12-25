@@ -1,4 +1,4 @@
-# Qwen3_Moe (vLLM)
+# Qwen3-MoE (vLLM)
 
 ## Model Description
 

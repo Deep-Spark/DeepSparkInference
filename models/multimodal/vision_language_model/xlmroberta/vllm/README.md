@@ -1,4 +1,4 @@
-# XLMRoberta (vLLM)
+# XLM-RoBERTa (vLLM)
 
 ## Model Description
 

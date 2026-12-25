@@ -1,4 +1,4 @@
-# EfficientNetv2_rw_t (IGIE)
+# EfficientNetV2_rw_t (IGIE)
 
 ## Model Description
 

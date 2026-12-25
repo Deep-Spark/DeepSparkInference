@@ -1,4 +1,4 @@
-# EfficientNet_v2_s (ixRT)
+# EfficientNetV2_s (ixRT)
 
 ## Model Description
 

@@ -1,4 +1,4 @@
-# ConvNext-S (IGIE)
+# ConvNeXt-S (IGIE)
 
 ## Model Description
 
