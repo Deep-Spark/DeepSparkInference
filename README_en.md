@@ -12,25 +12,20 @@
 </div>
 <br>
 
-DeepSparkInference ModelZoo, as a core project of the DeepSpark open-source community, was officially open-sourced in
-March 2024. The first release selected 48 inference model examples, covering fields such as computer vision, natural
-language processing, and speech recognition. More AI domains will be gradually expanded in the future.
+## Introduction
 
-The models in DeepSparkInference provide inference examples and guidance documents for running on inference engines IGIE
-or ixRT self-developed by Iluvatar CoreX. Some models provide evaluation results based on the self-developed GPGPU
-Zhikai 100.
+`DeepSparkInference` is a core inference ModelZoo of the DeepSpark open-source community built for domestic GPGPU ecosystems. It provides **350+ inference examples**, covering Large Language Models (LLM), Multimodal models (vision-language models and image/video diffusion models), Computer Vision (classification, object detection, OCR, segmentation, pose estimation, tracking, etc.), Natural Language Processing (PLM), Speech (ASR and TTS), and Recommendation Systems.
 
-IGIE (Iluvatar GPU Inference Engine) is a high-performance, highly gene, and end-to-end AI inference engine developed
-based on the TVM framework. It supports multi-framework model, quantization, graph optimization, multi-operator library
-support, multi-backend support, and automatic operator tuning, providing an easy-to-deploy, high-throughput, and
-low-latency complete solution for inference scenarios.
+`DeepSparkInference` offers out-of-the-box inference scripts, quantization recipes, and deployment guides. In addition to Iluvatar CoreX's self-developed inference engines `IGIE` and `ixRT`, it supports a broad ecosystem of open-source inference frameworks including `vLLM`, `Transformers`, `Diffusers`, `xDiT`, `FastDeploy`, `LMDeploy` and `TRT-LLM`. Selected models also include accuracy and performance benchmarks on Iluvatar CoreX GPGPUs.
 
-ixRT (Iluvatar CoreX RunTime) is a high-performance inference engine independently developed by Iluvatar CoreX, focusing
-on maximizing the performance of Iluvatar CoreX's GPGPU and achieving high-performance inference for models in various
-fields. ixRT supports features such as dynamic shape inference, plugins, and INT8/FP16 inference.
+- **[`IGIE`](https://developer.iluvatar.com/doc-booklets/5.0.0/booklets/igie_html_toc/page_02.html)** (Iluvatar GPU Inference Engine): A high-performance, highly general, end-to-end AI inference engine built on TVM. It supports multi-framework model import, quantization, graph optimization, multi-operator libraries, multi-backend execution, and automatic operator tuning for easy deployment with high throughput and low latency.
+- **[`ixRT`](https://developer.iluvatar.com/doc-booklets/5.0.0/booklets/ixrt_html_toc/page_03.html)** (Iluvatar CoreX RunTime): A high-performance inference engine independently developed by Iluvatar CoreX to maximize GPGPU utilization, supporting dynamic shape inference, custom plugins, and INT8/FP16 inference.
 
-DeepSparkInference will be updated quarterly, and model categories will be gradually enriched, with large model
-inference to be expanded in the future.
+`DeepSparkInference` is updated quarterly, continuously expanding inference best practices across frontier LLMs, multimodal models, and real-world applications.
+
+## SDK & Docker Image
+
+You can visit the [`Iluvatar Developer | Downloads`](https://developer.iluvatar.com/downloads) to obtain the Iluvatar CoreX SDK and docker images.
 
 ## ModelZoo
 
@@ -239,7 +234,7 @@ inference to be expanded in the future.
 |------------|-------|-------------------------------------------------|-------------------------------------------------|-----------|
 | ATSS       | FP16  | [✅](models/cv/object_detection/atss/igie)       | [✅](models/cv/object_detection/atss/ixrt)       | 4.3.0     |
 | CenterNet  | FP16  | [✅](models/cv/object_detection/centernet/igie)  | [✅](models/cv/object_detection/centernet/ixrt)  | 4.3.0     |
-| DETR       | FP16  |                                                 | [✅](models/cv/object_detection/detr/ixrt)       | 4.3.0     |
+| DETR       | FP16  | [✅](models/cv/object_detection/detr/igie)       | [✅](models/cv/object_detection/detr/ixrt)       | 4.3.0     |
 | FCOS       | FP16  | [✅](models/cv/object_detection/fcos/igie)       | [✅](models/cv/object_detection/fcos/ixrt)       | 4.3.0     |
 | FoveaBox   | FP16  | [✅](models/cv/object_detection/foveabox/igie)   | [✅](models/cv/object_detection/foveabox/ixrt)   | 4.3.0     |
 | FSAF       | FP16  | [✅](models/cv/object_detection/fsaf/igie)       | [✅](models/cv/object_detection/fsaf/ixrt)       | 4.3.0     |
@@ -418,12 +413,6 @@ inference to be expanded in the future.
 |-------------|-------|------|------------------------------------------------------|-----------|
 | Wide & Deep | FP16  |      | [✅](models/others/recommendation/wide_and_deep/ixrt) | 4.3.0     |
 
----
-
-## SDK && Docker
-
-You can visit the [Iluvatar Developer](https://developer.iluvatar.com/) to obtain the IXUCA software stack and docker container.
-
 ## Community
 
 ### Code of Conduct
@@ -450,7 +439,7 @@ non-commercial research and education purposes.
 To dataset owners:
 
 If you do not want your dataset to be published on DeepSparkInference or wish to update the dataset that belongs to you
-on DeepSparkInference, please submit an issue on Gitee or Github. We will delete or update it according to your issue.
+on DeepSparkInference, please submit an issue on Gitee or GitHub. We will delete or update it according to your issue.
 We sincerely appreciate your support and contributions to our community.
 
 ## License

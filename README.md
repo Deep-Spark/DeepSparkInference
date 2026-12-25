@@ -14,15 +14,18 @@
 
 ## 项目介绍
 
-`DeepSparkInference`推理模型库作为 DeepSpark 开源社区的核心项目，于 2024 年 3 月正式开源，一期甄选了 48 个推理模型示例，涵盖计算机视觉，自然语言处理，语音识别等领域，后续将逐步拓展更多 AI 领域。
+`DeepSparkInference` 是 DeepSpark 开源社区的核心推理模型库，面向国产通用 GPU 生态，已沉淀 **350+ 个推理示例**，全面覆盖大语言模型（LLM）、多模态（视觉语言模型、图像/视频生成扩散模型）、计算机视觉（分类、检测、OCR、分割、姿态估计、目标跟踪等）、自然语言处理（PLM）、语音（语音识别与语音合成）以及推荐系统等核心领域。
 
-`DeepSparkInference`中的模型提供了在国产推理引擎`IGIE`或`ixRT`下运行的推理示例和指导文档，部分模型提供了基于国产通用 GPU [智铠 100](https://www.iluvatar.com/productDetails?fullCode=cpjs-yj-tlxltt-zk100) 的评测结果。
+`DeepSparkInference` 提供开箱即用的推理脚本、量化配置与部署指导文档，既支持天数智芯自研推理引擎 `IGIE` 与 `ixRT`，也广泛适配 `vLLM`、`Transformers`、`Diffusers`、`xDiT`、`FastDeploy`、`LMDeploy` 和 `TRT-LLM` 等主流开源推理框架，部分模型提供基于天数智芯通用 GPU 的精度与性能评测结果。
 
-`IGIE`（Iluvatar GPU Inference Engine）是基于 TVM 框架研发的高性能、高通用、全流程的 AI 推理引擎。支持多框架模型导入、量化、图优化、多算子库支持、多后端支持、算子自动调优等特性，为推理场景提供易部署、高吞吐量、低延迟的完整方案。
+- **[`IGIE`](https://developer.iluvatar.com/doc-booklets/5.0.0/booklets/igie_html_toc/page_02.html)**（Iluvatar GPU Inference Engine）：基于 TVM 框架研发的高性能、高通用、全流程 AI 推理引擎，支持多框架模型导入、量化、图优化、多算子库、多后端及算子自动调优，为推理场景提供易部署、高吞吐、低延迟的完整方案。
+- **[`ixRT`](https://developer.iluvatar.com/doc-booklets/5.0.0/booklets/ixrt_html_toc/page_03.html)**（Iluvatar CoreX RunTime）：天数智芯自研的高性能推理引擎，专注于充分释放天数智芯通用 GPU 算力，支持动态形状推理、自定义插件以及 INT8/FP16 高性能推理。
 
-`ixRT`（Iluvatar CoreX RunTime）是天数智芯自研的高性能推理引擎，专注于最大限度发挥天数智芯通用 GPU 的性能，实现各领域模型的高性能推理。`ixRT`支持动态形状推理、插件和 INT8/FP16 推理等特性。
+`DeepSparkInference` 按季度持续迭代更新，不断拓展前沿大模型、多模态与行业应用场景的推理最佳实践。
 
-`DeepSparkInference`将按季度进行版本更新，后续会逐步丰富模型类别并拓展大模型推理。
+## 获取安装包和容器镜像
+
+请前往[`天数开发者社区｜下载`](https://developer.iluvatar.com/downloads)获取天数智算软件栈安装包及镜像容器。
 
 ## 模型库
 
@@ -411,12 +414,6 @@
 |-------------|-------|------|------------------------------------------------------|-----------|
 | Wide & Deep | FP16  |      | [✅](models/others/recommendation/wide_and_deep/ixrt) | 4.3.0     |
 
----
-
-## 软件栈及容器
-
-请前往[天数开发者社区](https://developer.iluvatar.com/)获取天数智算软件栈安装包及镜像容器。
-
 ## 社区
 
 ### 治理
@@ -437,7 +434,7 @@ DeepSparkInference 仅提供公共数据集的下载和预处理脚本。这些�
 
 致数据集所有者：
 
-如果不希望您的数据集公布在 DeepSparkInference 上或希望更新 DeepSparkInference 中属于您的数据集，请在 Gitee 或 Github 上提交 issue，我们将按您的 issue 删除或更新。衷心感谢您对我们社区的支持和贡献。
+如果不希望您的数据集公布在 DeepSparkInference 上或希望更新 DeepSparkInference 中属于您的数据集，请在 Gitee 或 GitHub 上提交 issue，我们将按您的 issue 删除或更新。衷心感谢您对我们社区的支持和贡献。
 
 ## 许可证
 
