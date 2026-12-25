@@ -9,6 +9,7 @@
 
 | Release Date | Release Version | IXUCA SDK |
 |--------------|-----------------|-----------|
+| Dec 2026     | 26.12           | v5.0.0    |
 | Sep 2026     | 26.09           | v5.0.0    |
 | Jun 2026     | 26.06           | v4.4.0    |
 | Mar 2026     | 26.03           | v4.4.0    |
@@ -22,6 +23,72 @@
 | Mar 2024     | 24.03           | v4.0.0    |
 
 ## Release Notes
+
+### DeepSparkInference 26.12
+
+#### 模型与算法
+
+* 新增了 10 个推理小模型示例，其中支持 IGIE 推理引擎的 8 个，支持 ixRT 推理引擎的 2 个。
+* 新增了 7 个大语言模型推理示例，涉及使用 [Diffusers](https://github.com/huggingface/diffusers)、[ComfyUI](https://github.com/Comfy-Org/ComfyUI)、[Transformers](https://github.com/huggingface/transformers) 和 [vLLM](https://github.com/vllm-project/vllm) 等。
+
+<table>
+  <th colspan=3>IGIE</th>
+  <tr>
+      <td>YOLO26s</td>
+      <td>YOLO26m</td>
+      <td>YOLO26l</td>
+  </tr>
+  <tr>
+      <td>YOLO26x</td>
+      <td>YOLO26n-sem</td>
+      <td>YOLO26-seg</td>
+  </tr>
+  <tr>
+      <td>CenterPoint</td>
+      <td>BEVFormer</td>
+      <td></td>
+  </tr>
+  <th colspan=3>ixRT</th>
+  <tr>
+      <td>YOLO26n</td>
+      <td>PP-OCRv5_server_det</td>
+      <td></td>
+  </tr>
+  <th colspan=3>LLM</th>
+  <tr>
+      <td>Hy3-W4A8 (vLLM)</td>
+      <td>Xing4.0-29B-A4B (vLLM)</td>
+      <td>OvisOCR2 (vLLM)</td>
+  </tr>
+  <tr>
+      <td>Muse-Glimmer-30B (Transformers)</td>
+      <td>Qwen-Image-2.1 (Diffusers)</td>
+      <td>Qwen-Image-2.1-Turbo (Diffusers)</td>
+  </tr>
+  <tr>
+      <td>MOSS-Image (ComfyUI)</td>
+      <td></td>
+      <td></td>
+  </tr>
+</table>
+
+#### 修复更新
+
+* 将模型文档中的 SDK 下载链接更新为天数开发者网站（developer website）
+* 适配 vLLM 0.27.1，修复 asdict 默认开启离线容错配置（FaultToleranceConfig）的问题
+* 为 DeepSeek-R1-distill 离线推理显式设置 --enforce-eager
+* 使用 IxRT 内置算子替换 CustomFC/QKV/Gelu/FFN 及 CustomQkvCrossToContext 插件
+* 修复 CI prepare.sh 安装 numactl 前未刷新 apt 列表的问题
+* 适配 ixRT Conformer 的 dataloader 加载流程
+* 更新 mmcv 与 yolov8n 的 ultralytics 版本依赖
+
+#### 版本关联
+
+DeepSparkInference 26.12 对应天数软件栈 5.0.0 版本。
+
+#### 感谢以下社区贡献者
+
+YoungPeng，Junhao.Zhang，yicuixi，jiacheng.wan，heng.yang，dun.zhang，honglyua，majorli6。
 
 ### DeepSparkInference 26.09
 
