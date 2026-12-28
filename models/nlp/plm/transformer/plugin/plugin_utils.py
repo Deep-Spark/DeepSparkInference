@@ -38,14 +38,18 @@ load_ixrt_plugin(
 
 plg_registry = trt.get_plugin_registry()
 
-# CustomQKVToContextPluginDynamic_IxRT and CustomQkvCrossToContext_IxRT removed;
-# replaced by builtins, see qkv_cross_to_context().
+qkv2ctx_plg_creator = plg_registry.get_plugin_creator(
+    "CustomQKVToContextPluginDynamic_IxRT", "1", ""
+)
 skln_plg_creator = plg_registry.get_plugin_creator(
     "CustomSkipLayerNormPluginDynamic_IxRT", "1", ""
 )
 
 encoder_emb_plg_creator = plg_registry.get_plugin_creator(
         "TransformerEncoderEmb_IxRT", "1"
+    )
+attention_plugin_creator = plg_registry.get_plugin_creator(
+        "CustomQkvCrossToContext_IxRT", "1"
     )
 decoder_emb_plg_creator = plg_registry.get_plugin_creator(
         "TransformerDecoderEmb_IxRT", "1"
@@ -55,7 +59,8 @@ top1_plg_creator = plg_registry.get_plugin_creator(
         "CustomArgmax_IxRT", "1"
     )
 
-# CustomFFNPluginDynamic_IxRT and CustomFCPluginDynamic_IxRT removed; replaced by builtins.
+ffn_plg_creator = plg_registry.get_plugin_creator("CustomFFNPluginDynamic_IxRT", "1", "")
+fc_plg_creator = plg_registry.get_plugin_creator("CustomFCPluginDynamic_IxRT", "1", "")
 
 def get_mha_dtype(config):
     dtype = trt.float32
@@ -182,9 +187,21 @@ def create_encoder_emb_plugin(
 
 
 def custom_fc(network, input_tensor, out_dims, W, B):
-    """Built-in MatMul(+bias), replaces CustomFCPluginDynamic_IxRT.
+    """Built-in MatMul(+bias), falling back to CustomFCPluginDynamic_IxRT on pre-1.2 IxRT.
     Handles 3D [B,S,H] and 5D [B,S,H,1,1] inputs (the plugin's convention).
     """
+    if not hasattr(network, "add_attention_v2") and fc_plg_creator is not None:
+        pf_out_dims = trt.PluginField("out_dims", np.array(out_dims, dtype=np.int32), trt.PluginFieldType.INT32)
+        pf_type = trt.PluginField("type_id", np.array(int(trt.float16), dtype=np.int32), trt.PluginFieldType.INT32)
+        pf_W = trt.PluginField("W", W, trt.PluginFieldType.FLOAT32)
+        fields = [pf_out_dims, pf_type, pf_W]
+        if B is not None:
+            pf_B = trt.PluginField("B", B, trt.PluginFieldType.FLOAT32)
+            fields.append(pf_B)
+        pfc = trt.PluginFieldCollection(fields)
+        fc_plugin = fc_plg_creator.create_plugin("fcplugin", pfc)
+        return network.add_plugin_v2([input_tensor], fc_plugin)
+
     rank = len(input_tensor.shape)
 
     if rank == 5:
@@ -237,13 +254,29 @@ def custom_fc(network, input_tensor, out_dims, W, B):
  
  
 def qkv_cross_to_context(network, q, k, v, head_size, imask=None):
-    """Built-in scaled dot-product attention, replaces CustomQkvCrossToContext_IxRT.
+    """Built-in scaled dot-product attention, falling back to CustomQkvCrossToContext_IxRT on pre-1.2 IxRT.
 
     q is [B, num_heads, q_len, head_size], k and v are [B, num_heads, kv_len, head_size]
     and the output keeps the same BHSD layout as the plugin did.
     imask is the optional int32 [B, kv_len] padding mask where 1 marks a padded key.
     IAttention has no scale setter, so the 1/sqrt(head_size) factor is folded into q.
     """
+    if not hasattr(network, "add_attention_v2"):
+        if attention_plugin_creator is None:
+            raise RuntimeError(
+                "Neither INetworkDefinition.add_attention_v2 nor CustomQkvCrossToContext_IxRT plugin is available."
+            )
+        has_mask = 1 if imask is not None else 0
+        field_collection = tensorrt.PluginFieldCollection([
+            tensorrt.PluginField("type_id", np.array([1], dtype=np.int32), tensorrt.PluginFieldType.INT32),
+            tensorrt.PluginField("has_mask", np.array([has_mask], dtype=np.int32), tensorrt.PluginFieldType.INT32),
+            tensorrt.PluginField("type_mask", np.array([3], dtype=np.int32), tensorrt.PluginFieldType.INT32),
+            tensorrt.PluginField("scale", np.array([1.0 / np.sqrt(head_size)], dtype=np.float32), tensorrt.PluginFieldType.FLOAT32),
+        ])
+        attention_plug = attention_plugin_creator.create_plugin("py_QkvCrossToContext_ixrt", field_collection)
+        inputs = [q, k, v, imask] if imask is not None else [q, k, v]
+        return network.add_plugin_v2(inputs, attention_plug)
+
     scale = np.array(1.0 / np.sqrt(head_size), dtype=np.float16).reshape(1, 1, 1, 1)
     scale_const = network.add_constant((1, 1, 1, 1), scale)
     q_scaled = network.add_elementwise(
@@ -290,6 +323,31 @@ def encoder_self_attention_layer(
     ]
 
     to_qkv = custom_fc(network, input_tensor, 3 * hidden_size, self_attn_qkv_proj_weight, self_attn_qkv_proj_bias)
+
+    if not hasattr(network, "add_attention_v2") and qkv2ctx_plg_creator is not None:
+        has_mask = imask is not None
+        pf_type = trt.PluginField(
+            "type_id",
+            np.array([get_mha_dtype(config)], np.int32),
+            trt.PluginFieldType.INT32,
+        )
+        pf_hidden_size = trt.PluginField(
+            "hidden_size", np.array([hidden_size], np.int32), trt.PluginFieldType.INT32
+        )
+        pf_num_heads = trt.PluginField(
+            "num_heads", np.array([num_heads], np.int32), trt.PluginFieldType.INT32
+        )
+        pf_has_mask = trt.PluginField(
+            "has_mask", np.array([has_mask], np.int32), trt.PluginFieldType.INT32
+        )
+        pfc = trt.PluginFieldCollection(
+            [pf_hidden_size, pf_num_heads, pf_has_mask, pf_type]
+        )
+        qkv2ctx_plug = qkv2ctx_plg_creator.create_plugin("qkv2ctx", pfc)
+        qkv_in = [to_qkv.get_output(0)]
+        if has_mask:
+            qkv_in.append(imask)
+        return network.add_plugin_v2(qkv_in, qkv2ctx_plug)
 
     # CustomFC outputs 5D [B,S,3H,1,1]; squeeze to 3D for the builtin attention path.
     squeeze = network.add_shuffle(to_qkv.get_output(0))
@@ -366,16 +424,27 @@ def skipln(
     return layer
 
 def ffn(block, layer_index, config, init_dict, network, input_tensor):
-    # Built-in FC1 + RELU + FC2, replaces CustomFFNPluginDynamic_IxRT.
+    # Built-in FC1 + RELU + FC2, falling back to CustomFFNPluginDynamic_IxRT on pre-1.2 IxRT.
     fc1_weight = init_dict[f"{block}.layers.{layer_index}.fc1.weight"]
     fc1_bias = init_dict[f"{block}.layers.{layer_index}.fc1.bias"]
 
     fc2_weight = init_dict[f"{block}.layers.{layer_index}.fc2.weight"]
     fc2_bias = init_dict[f"{block}.layers.{layer_index}.fc2.bias"]
 
-    mid_dense = custom_fc(network, input_tensor, config.intermediate_size, fc1_weight, fc1_bias)
-    relu_layer = network.add_activation(mid_dense.get_output(0), tensorrt.ActivationType.RELU)
-    out_dense = custom_fc(network, relu_layer.get_output(0), config.hidden_size, fc2_weight, None)
+    if not hasattr(network, "add_attention_v2") and ffn_plg_creator is not None:
+        pf_out_dim = trt.PluginField("out_dims", np.array(config.hidden_size, np.int32), trt.PluginFieldType.INT32)
+        pf_type = trt.PluginField("type_id", np.array(int(trt.float16), np.int32), trt.PluginFieldType.INT32)
+        pf_W1 = trt.PluginField("W1", fc1_weight, trt.PluginFieldType.FLOAT32)
+        pf_B1 = trt.PluginField("B1", fc1_bias, trt.PluginFieldType.FLOAT32)
+        pf_W2 = trt.PluginField("W2", fc2_weight, trt.PluginFieldType.FLOAT32)
+        pf_act_type = trt.PluginField("act_type", np.array(int(4), np.int32), trt.PluginFieldType.INT32)  # RELU=4
+        pfc = trt.PluginFieldCollection([pf_out_dim, pf_type, pf_W1, pf_W2, pf_B1, pf_act_type])
+        ffn_plug = ffn_plg_creator.create_plugin("ffn", pfc)
+        out_dense = network.add_plugin_v2([input_tensor], ffn_plug)
+    else:
+        mid_dense = custom_fc(network, input_tensor, config.intermediate_size, fc1_weight, fc1_bias)
+        relu_layer = network.add_activation(mid_dense.get_output(0), tensorrt.ActivationType.RELU)
+        out_dense = custom_fc(network, relu_layer.get_output(0), config.hidden_size, fc2_weight, None)
 
     out_layer = skipln(
         block,
@@ -735,15 +804,32 @@ def decoder_self_attention_layer(
 
     to_qkv_layer = custom_fc(network, input_tensor, 3*config.hidden_size, to_qkv_layer_weight, to_qkv_layer_bias)
 
-    # Built-in Split(QKV) + Concat(past, new), replaces SplitQKVUpdateKVCache_IxRT
-    input_q, present_key, present_value = split_qkv_update_kv_cache(
-        network,
-        to_qkv_layer.get_output(0),
-        kv_cache_inputs[f"past_key_values.{layer_index}.decoder.key"],
-        kv_cache_inputs[f"past_key_values.{layer_index}.decoder.value"],
-        config.num_attention_heads,
-        config.head_size,
-    )
+    if not hasattr(network, "add_attention_v2"):
+        linear_qkv_output = to_qkv_layer.get_output(0)
+        reshape_qkv_layer = network.add_shuffle(linear_qkv_output)
+        reshape_qkv_layer.reshape_dims = trt.Dims([0, 0, 0])
+        split_qkv_plugin = create_split_qkv_plugin(config.num_attention_heads, config.head_size, layer_index)
+        split_qkv_layers = network.add_plugin_v2(
+            [
+                reshape_qkv_layer.get_output(0),
+                kv_cache_inputs[f"past_key_values.{layer_index}.decoder.key"],
+                kv_cache_inputs[f"past_key_values.{layer_index}.decoder.value"],
+            ],
+            split_qkv_plugin,
+        )
+        input_q = split_qkv_layers.get_output(0)
+        present_key = split_qkv_layers.get_output(1)
+        present_value = split_qkv_layers.get_output(2)
+    else:
+        # Built-in Split(QKV) + Concat(past, new), replaces SplitQKVUpdateKVCache_IxRT
+        input_q, present_key, present_value = split_qkv_update_kv_cache(
+            network,
+            to_qkv_layer.get_output(0),
+            kv_cache_inputs[f"past_key_values.{layer_index}.decoder.key"],
+            kv_cache_inputs[f"past_key_values.{layer_index}.decoder.value"],
+            config.num_attention_heads,
+            config.head_size,
+        )
 
     atten = qkv_cross_to_context(
         network, input_q, present_key, present_value, config.head_size

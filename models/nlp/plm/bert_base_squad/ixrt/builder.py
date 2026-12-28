@@ -55,6 +55,10 @@ registry_list = plg_registry.plugin_creator_list
 print("registry_list: ", [registry.name + '/' + registry.plugin_version for registry in registry_list])
 emln_plg_creator = plg_registry.get_plugin_creator("CustomEmbLayerNormPluginDynamic_IxRT", "1", "")
 skln_plg_creator = plg_registry.get_plugin_creator("CustomSkipLayerNormPluginDynamic_IxRT", "1", "")
+qkv2_plg_creator = plg_registry.get_plugin_creator("CustomQKVToContextPluginDynamic_IxRT", "1", "")
+ffn_plg_creator = plg_registry.get_plugin_creator("CustomFFNPluginDynamic_IxRT", "1", "")
+gelu_plg_creator = plg_registry.get_plugin_creator("CustomGeluPluginDynamic_IxRT", "1", "")
+fc_plg_creator = plg_registry.get_plugin_creator("CustomFCPluginDynamic_IxRT", "1", "")
 
 class BertConfig:
     def __init__(self, bert_config_path, use_fp16, use_trt):
@@ -84,7 +88,19 @@ def get_mha_dtype(config):
     return int(dtype)
 
 def custom_fc(network, input_tensor, out_dims, W, B):
-    """Built-in MatMul(+bias), replaces CustomFCPluginDynamic_IxRT."""
+    """Built-in MatMul(+bias), falling back to CustomFCPluginDynamic_IxRT on pre-1.2 IxRT."""
+    if not hasattr(network, "add_attention_v2") and fc_plg_creator is not None:
+        pf_out_dims = trt.PluginField("out_dims", np.array(out_dims, dtype=np.int32), trt.PluginFieldType.INT32)
+        pf_type = trt.PluginField("type_id", np.array(int(trt.float16), dtype=np.int32), trt.PluginFieldType.INT32)
+        pf_W = trt.PluginField("W", W, trt.PluginFieldType.FLOAT32)
+        fields = [pf_out_dims, pf_type, pf_W]
+        if B is not None:
+            pf_B = trt.PluginField("B", B, trt.PluginFieldType.FLOAT32)
+            fields.append(pf_B)
+        pfc = trt.PluginFieldCollection(fields)
+        fc_plugin = fc_plg_creator.create_plugin("fcplugin", pfc)
+        return network.add_plugin_v2([input_tensor], fc_plugin)
+
     rank = len(input_tensor.shape)
     k = int(input_tensor.shape[-1])
 
@@ -130,8 +146,26 @@ def custom_fc(network, input_tensor, out_dims, W, B):
         out_dense = unflatten
     return out_dense
 
-def qkv_to_ctx(network, qkv, num_heads, head_size, hidden_size, imask):
-    """Built-in add_attention_v2, replaces CustomQKVToContextPluginDynamic_IxRT (fp16)."""
+def qkv_to_ctx(network, qkv, num_heads, head_size, hidden_size, imask, type_id=None):
+    """Built-in add_attention_v2, falling back to CustomQKVToContextPluginDynamic_IxRT on pre-1.2 IxRT."""
+    if not hasattr(network, "add_attention_v2"):
+        if qkv2_plg_creator is None:
+            raise RuntimeError(
+                "Neither INetworkDefinition.add_attention_v2 nor CustomQKVToContextPluginDynamic_IxRT plugin is available."
+            )
+        has_mask = imask is not None
+        mha_type = int(trt.float16) if type_id is None else int(type_id)
+        pf_type = trt.PluginField("type_id", np.array([mha_type], np.int32), trt.PluginFieldType.INT32)
+        pf_hidden_size = trt.PluginField("hidden_size", np.array([hidden_size], np.int32), trt.PluginFieldType.INT32)
+        pf_num_heads = trt.PluginField("num_heads", np.array([num_heads], np.int32), trt.PluginFieldType.INT32)
+        pf_has_mask = trt.PluginField("has_mask", np.array([has_mask], np.int32), trt.PluginFieldType.INT32)
+        pfc = trt.PluginFieldCollection([pf_hidden_size, pf_num_heads, pf_has_mask, pf_type])
+        qkv2ctx_plug = qkv2_plg_creator.create_plugin("qkv2ctx", pfc)
+        qkv_in = [qkv]
+        if has_mask:
+            qkv_in.append(imask)
+        return network.add_plugin_v2(qkv_in, qkv2ctx_plug)
+
     reshape_qkv = network.add_shuffle(qkv)
     reshape_qkv.reshape_dims = (0, 0, 3, num_heads, head_size)
 
@@ -181,7 +215,8 @@ def attention_layer_opt(prefix, config, init_dict, network, input_tensor, imask)
 
     mult_all = custom_fc(network, input_tensor, 3 * hidden_size, Wall, Ball)
     return qkv_to_ctx(
-        network, mult_all.get_output(0), num_heads, head_size, hidden_size, imask
+        network, mult_all.get_output(0), num_heads, head_size, hidden_size, imask,
+        type_id=get_mha_dtype(config),
     )
 
 
@@ -217,11 +252,19 @@ def skipln(prefix, config, init_dict, network, input_tensor, skip, bias=None):
     return layer
 
 def ffn_trt(prefix, config, init_dict, network, input_tensor):
-     # FC1 + GELU (built-in), replaces CustomGeluPluginDynamic_IxRT
+     # FC1 + GELU (built-in), falling back to CustomGeluPluginDynamic_IxRT on pre-1.2 IxRT
     B_mid = init_dict[prefix + B_MID]
     W_mid = init_dict[prefix + W_MID]
     mid_dense = network.add_fully_connected(input_tensor, config.intermediate_size, W_mid, B_mid)
-    gelu_layer = network.add_activation(mid_dense.get_output(0), trt.ActivationType.GELU_TANH)
+    if not hasattr(network, "add_attention_v2") and gelu_plg_creator is not None:
+        dtype = trt.float16 if config.use_fp16 else trt.float32
+        pf_type = trt.PluginField("type_id", np.array([int(dtype)], np.int32), trt.PluginFieldType.INT32)
+        pf_ld = trt.PluginField("ld", np.array([config.hidden_size], np.int32), trt.PluginFieldType.INT32)
+        pfc = trt.PluginFieldCollection([pf_type, pf_ld])
+        gelu_plug = gelu_plg_creator.create_plugin("gelu", pfc)
+        gelu_layer = network.add_plugin_v2([mid_dense.get_output(0)], gelu_plug)
+    else:
+        gelu_layer = network.add_activation(mid_dense.get_output(0), trt.ActivationType.GELU_TANH)
     intermediate_act = gelu_layer.get_output(0)
 
     B_lout = init_dict[prefix + B_LOUT]
@@ -233,11 +276,23 @@ def ffn_trt(prefix, config, init_dict, network, input_tensor):
     return out_layer
 
 def ffn(prefix, config, init_dict, network, input_tensor):
-    # Built-in FC1 + GELU_TANH + FC2, replaces CustomFFNPluginDynamic_IxRT
+    # Built-in FC1 + GELU_TANH + FC2, falling back to CustomFFNPluginDynamic_IxRT on pre-1.2 IxRT
     B_mid = init_dict[prefix + B_MID]
     W_mid = init_dict[prefix + W_MID]
     B_lout = init_dict[prefix + B_LOUT]
     W_lout = init_dict[prefix + W_LOUT]
+
+    if not hasattr(network, "add_attention_v2") and ffn_plg_creator is not None:
+        pf_out_dim = trt.PluginField("out_dims", np.array(config.hidden_size, np.int32), trt.PluginFieldType.INT32)
+        pf_type = trt.PluginField("type_id", np.array(int(trt.float16), np.int32), trt.PluginFieldType.INT32)
+        pf_W1 = trt.PluginField("W1", W_mid, trt.PluginFieldType.FLOAT32)
+        pf_W2 = trt.PluginField("W2", W_lout, trt.PluginFieldType.FLOAT32)
+        pf_B1 = trt.PluginField("B1", B_mid, trt.PluginFieldType.FLOAT32)
+        pf_act_type = trt.PluginField("act_type", np.array(int(3), np.int32), trt.PluginFieldType.INT32)
+        pfc = trt.PluginFieldCollection([pf_out_dim, pf_type, pf_W1, pf_W2, pf_B1, pf_act_type])
+        ffn_plug = ffn_plg_creator.create_plugin("ffn", pfc)
+        ffn_layer = network.add_plugin_v2([input_tensor], ffn_plug)
+        return skipln(prefix + "output_layernorm_", config, init_dict, network, ffn_layer.get_output(0), input_tensor, B_lout)
 
     mid_dense = custom_fc(network, input_tensor, config.intermediate_size, W_mid, B_mid)
     gelu_layer = network.add_activation(mid_dense.get_output(0), trt.ActivationType.GELU_TANH)
