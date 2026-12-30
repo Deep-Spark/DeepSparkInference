@@ -23,7 +23,10 @@ plg_registry = trt.get_plugin_registry()
 registry_list = plg_registry.plugin_creator_list
 print("registry_list: ", [registry.name + '/' + registry.plugin_version for registry in registry_list])
 emln_plg_creator = plg_registry.get_plugin_creator("CustomEmbLayerNormPluginDynamic_IxRT", "2", "")
+qkv2_plg_creator = plg_registry.get_plugin_creator("CustomQKVToContextPluginDynamic_IxRT", "3", "")
 skln_plg_creator = plg_registry.get_plugin_creator("CustomSkipLayerNormPluginDynamic_IxRT", "3", "")
+gelu_plg_creator = plg_registry.get_plugin_creator("CustomGeluPluginDynamic_IxRT", "1", "")
+fc_plg_creator = plg_registry.get_plugin_creator("CustomFCPluginDynamic_IxRT", "2", "")
 
 #
 class BertConfig:
@@ -63,6 +66,21 @@ def custom_fc(prefix, config, init_dict, network, input_tensor, out_dims, W, B):
     """Replace CustomFCPluginDynamic_IxRT with built-in QDQ MatrixMultiply."""
     if not config.use_int8:
         return custom_fc_fp16(network, input_tensor, out_dims, W, B)
+
+    if not hasattr(network, "add_attention_v2") and fc_plg_creator is not None:
+        pf_out_dims = trt.PluginField("out_dims", np.array([out_dims], dtype=np.int32), trt.PluginFieldType.INT32)
+        pf_W = trt.PluginField("W", W, trt.PluginFieldType.FLOAT32)
+        fields = [pf_out_dims, pf_W]
+        amax_vec = [init_dict[prefix + "wei_amax"]]
+        if B is not None:
+            pf_B = trt.PluginField("Bias", B, trt.PluginFieldType.FLOAT32)
+            amax_vec.append(init_dict[prefix + "out_amax"])
+            fields.append(pf_B)
+        pf_amax = trt.PluginField("fc_amax", np.array(amax_vec, np.float32), trt.PluginFieldType.FLOAT32)
+        fields.append(pf_amax)
+        pfc = trt.PluginFieldCollection(fields)
+        fc_plugin = fc_plg_creator.create_plugin("fcplugin", pfc)
+        return network.add_plugin_v2([input_tensor], fc_plugin)
 
     rank = len(input_tensor.shape)
     k = int(input_tensor.shape[-1])
@@ -183,6 +201,29 @@ def attention_layer_opt(prefix, config, init_dict, network, input_tensor, imask)
 
     has_mask = imask is not None
 
+    if not hasattr(network, "add_attention_v2"):
+        if qkv2_plg_creator is None:
+            raise RuntimeError(
+                "Neither INetworkDefinition.add_attention_v2 nor CustomQKVToContextPluginDynamic_IxRT plugin is available."
+            )
+        pf_hidden_size = trt.PluginField("hidden_size", np.array([hidden_size], np.int32), trt.PluginFieldType.INT32)
+        pf_num_heads = trt.PluginField("num_heads", np.array([num_heads], np.int32), trt.PluginFieldType.INT32)
+        dq_probs = [
+            init_dict[prefix + "arrange_qkv_amax"],
+            init_dict[prefix + "softmax_in_amax"],
+            init_dict[prefix + "softmax_out_amax"],
+        ]
+        pf_dq = trt.PluginField("dq_probs", np.array(dq_probs, np.float32), trt.PluginFieldType.FLOAT32)
+        pfc = trt.PluginFieldCollection([pf_hidden_size, pf_num_heads, pf_dq])
+        qkv2ctx_plug = qkv2_plg_creator.create_plugin("qkv2ctx", pfc)
+        qkv_in = [mult_all.get_output(0)]
+        if has_mask:
+            qkv_in.append(imask)
+        qkv2ctx = network.add_plugin_v2(qkv_in, qkv2ctx_plug)
+        if config.use_int8:
+            set_output_range(qkv2ctx, init_dict[prefix + "output_dense_in_amax"])
+        return qkv2ctx
+
     ctx = qkv_to_ctx_builtin_int8(
         prefix, config, init_dict, network, mult_all.get_output(0), num_heads, head_size, hidden_size,
         imask if has_mask else None,
@@ -232,10 +273,22 @@ def ffn(prefix, config, init_dict, network, input_tensor, residual, is_last_laye
     B_mid = init_dict[prefix + B_MID]
     W_mid = init_dict[prefix + W_MID]
 
-    mid_dense = custom_fc(prefix + "intermediate_dense_", config, init_dict, network, input_tensor, config.intermediate_size, W_mid, B_mid)
-    set_output_range(mid_dense, init_dict[prefix + "intermediate_dense_out_amax"])
+    if not hasattr(network, "add_attention_v2") and gelu_plg_creator is not None:
+        mid_dense = custom_fc(prefix + "intermediate_dense_", config, init_dict, network, input_tensor, config.intermediate_size, W_mid, None)
+        set_output_range(mid_dense, init_dict[prefix + "intermediate_dense_out_amax"])
+        dtype = trt.int8 if config.use_int8 else trt.float32
+        pf_type = trt.PluginField("type_id", np.array([int(dtype)], np.int32), trt.PluginFieldType.INT32)
+        pf_ld = trt.PluginField("ld", np.array([int(config.intermediate_size)], np.int32), trt.PluginFieldType.INT32)
+        fields = [pf_type, pf_ld]
+        if config.use_int8:
+            fields.append(trt.PluginField("bias", B_mid, trt.PluginFieldType.FLOAT32))
+        gelu_plug = gelu_plg_creator.create_plugin("gelu", trt.PluginFieldCollection(fields))
+        gelu_layer = network.add_plugin_v2([mid_dense.get_output(0)], gelu_plug)
+    else:
+        mid_dense = custom_fc(prefix + "intermediate_dense_", config, init_dict, network, input_tensor, config.intermediate_size, W_mid, B_mid)
+        set_output_range(mid_dense, init_dict[prefix + "intermediate_dense_out_amax"])
 
-    gelu_layer = network.add_activation(mid_dense.get_output(0), trt.ActivationType.GELU_TANH)
+        gelu_layer = network.add_activation(mid_dense.get_output(0), trt.ActivationType.GELU_TANH)
 
     if config.use_int8:
         set_output_range(gelu_layer, init_dict[prefix + "output_dense_in_amax"])
